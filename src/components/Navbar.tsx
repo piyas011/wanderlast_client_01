@@ -1,0 +1,147 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/destinations", label: "Destinations" },
+  { href: "/my-bookings", label: "My Bookings" },
+  { href: "/admin", label: "Admin" },
+];
+
+export default function Navbar() {
+  const pathname = usePathname();
+  const [menuState, setMenuState] = useState({ pathname, open: false });
+  const open = menuState.pathname === pathname && menuState.open;
+
+  return (
+    <header className="absolute inset-x-0 top-0 z-30 bg-white shadow-sm">
+      <nav
+        aria-label="Main"
+        className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:px-8"
+      >
+        {/* ডেস্কটপ: বামে মেনু লিংক */}
+        <ul className="hidden items-center gap-6 md:flex">
+          {links.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className={cn(
+                  "text-xs font-medium text-slate-700 transition-colors hover:text-cyan-600",
+                  pathname === link.href && "text-cyan-600",
+                )}
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        {/* লোগো: মোবাইলে বামে, ডেস্কটপে মাঝখানে */}
+        <Link
+          href="/"
+          className="text-2xl font-bold tracking-tight text-cyan-600 md:col-start-2"
+        >
+          Wanderlust
+        </Link>
+
+        {/* ডেস্কটপ: ডানে প্রোফাইল, লগইন, সাইন আপ */}
+        <div className="hidden items-center justify-end gap-4 md:col-start-3 md:flex">
+          <Link
+            href="/profile"
+            className="flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-cyan-600"
+          >
+            <User className="size-3.5" />
+            Profile
+          </Link>
+          <Button variant="ghost" size="sm" className="text-xs">
+            <Link href="/login">Login</Link>
+          </Button>
+          <Button variant="ghost" size="sm" className="text-xs">
+            <Link href="/signup">Sign Up</Link>
+          </Button>
+        </div>
+
+        {/* মোবাইল: হ্যামবার্গার বাটন + পাশ থেকে খোলা মেনু */}
+        <Sheet
+          open={open}
+          onOpenChange={(nextOpen) =>
+            setMenuState({ pathname, open: nextOpen })
+          }
+        >
+          <SheetTrigger>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              aria-label="মেনু খুলুন"
+            >
+              <Menu className="size-6 text-slate-800" />
+            </Button>
+          </SheetTrigger>
+
+          <SheetContent side="right" className="w-[80%] max-w-sm p-0">
+            <SheetHeader className="border-b px-6 py-5 text-left">
+              <SheetTitle className="text-2xl font-bold text-cyan-600">
+                Wanderlust
+              </SheetTitle>
+              <SheetDescription className="sr-only">
+                সাইটের মূল মেনু
+              </SheetDescription>
+            </SheetHeader>
+
+            <ul className="flex flex-col px-3 py-4">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className={cn(
+                      "block rounded-md px-3 py-3 text-base font-medium text-slate-700 transition-colors hover:bg-cyan-50 hover:text-cyan-600",
+                      pathname === link.href && "bg-cyan-50 text-cyan-600",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/profile"
+                  className="flex items-center gap-2 rounded-md px-3 py-3 text-base font-medium text-slate-700 transition-colors hover:bg-cyan-50 hover:text-cyan-600"
+                >
+                  <User className="size-4" />
+                  Profile
+                </Link>
+              </li>
+            </ul>
+
+            <div className="mt-auto flex flex-col gap-3 border-t px-6 py-5">
+              <Button
+                variant="outline"
+                className="h-11 border-cyan-600 text-cyan-600 hover:bg-cyan-50 hover:text-cyan-700"
+              >
+                <Link href="/login">Login</Link>
+              </Button>
+              <Button className="h-11 bg-cyan-600 hover:bg-cyan-700">
+                <Link href="/signup">Sign Up</Link>
+              </Button>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </nav>
+    </header>
+  );
+}
