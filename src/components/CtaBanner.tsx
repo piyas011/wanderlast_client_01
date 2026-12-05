@@ -25,16 +25,12 @@ export default function CtaBanner() {
         </p>
 
         <Button
+          render={<Link href="/destinations" />}
           size="lg"
-          className="mt-8 h-12 rounded-none bg-white px-6 text-xs font-medium uppercase text-slate-900 hover:bg-white/90"
+          className="mt-8 h-12 rounded-none bg-white px-6 text-sm font-medium uppercase text-slate-900 hover:bg-white/90"
         >
-          <Link
-            href="/destinations"
-            className="flex justify-center items-center"
-          >
-            Book your trip today
-            <ArrowRight className="ml-2 size-4" />
-          </Link>
+          Book your trip today
+          <ArrowRight className="ml-2 size-4" />
         </Button>
       </div>
     </section>

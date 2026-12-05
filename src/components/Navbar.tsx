@@ -3,10 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, User } from "lucide-react";
+import { Menu, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -40,7 +41,7 @@ export default function Navbar() {
               <Link
                 href={link.href}
                 className={cn(
-                  "text-xs font-medium text-slate-700 transition-colors hover:text-cyan-600",
+                  "flex min-h-11 items-center text-sm font-medium text-slate-700 transition-colors hover:text-cyan-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-offset-2",
                   pathname === link.href && "text-cyan-600",
                 )}
               >
@@ -53,7 +54,7 @@ export default function Navbar() {
         {/* লোগো: মোবাইলে বামে, ডেস্কটপে মাঝখানে */}
         <Link
           href="/"
-          className="text-2xl font-bold tracking-tight text-cyan-600 md:col-start-2"
+          className="text-2xl font-bold tracking-tight text-cyan-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-offset-2 md:col-start-2"
         >
           Wanderlust
         </Link>
@@ -62,16 +63,24 @@ export default function Navbar() {
         <div className="hidden items-center justify-end gap-4 md:col-start-3 md:flex">
           <Link
             href="/profile"
-            className="flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-cyan-600"
+            className="flex min-h-11 items-center gap-1 text-sm font-medium text-slate-700 hover:text-cyan-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-offset-2"
           >
             <User className="size-3.5" />
             Profile
           </Link>
-          <Button variant="ghost" size="sm" className="text-xs">
-            <Link href="/login">Login</Link>
+          <Button
+            render={<Link href="/login" />}
+            variant="ghost"
+            className="min-h-11 text-sm"
+          >
+            Login
           </Button>
-          <Button variant="ghost" size="sm" className="text-xs">
-            <Link href="/signup">Sign Up</Link>
+          <Button
+            render={<Link href="/signup" />}
+            variant="ghost"
+            className="min-h-11 text-sm"
+          >
+            Sign Up
           </Button>
         </div>
 
@@ -82,24 +91,42 @@ export default function Navbar() {
             setMenuState({ pathname, open: nextOpen })
           }
         >
-          <SheetTrigger>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              aria-label="মেনু খুলুন"
-            >
-              <Menu className="size-6 text-slate-800" />
-            </Button>
+          <SheetTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-11 md:hidden"
+                aria-label="Open menu"
+              />
+            }
+          >
+            <Menu className="size-6 text-slate-800" />
           </SheetTrigger>
 
-          <SheetContent side="right" className="w-[80%] max-w-sm p-0">
+          <SheetContent
+            side="right"
+            className="w-[80%] max-w-sm p-0"
+            showCloseButton={false}
+          >
+            <SheetClose
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-3 top-3 size-11"
+                  aria-label="Close menu"
+                />
+              }
+            >
+              <X className="size-5" />
+            </SheetClose>
             <SheetHeader className="border-b px-6 py-5 text-left">
               <SheetTitle className="text-2xl font-bold text-cyan-600">
                 Wanderlust
               </SheetTitle>
               <SheetDescription className="sr-only">
-                সাইটের মূল মেনু
+                Main site navigation
               </SheetDescription>
             </SheetHeader>
 
@@ -109,7 +136,7 @@ export default function Navbar() {
                   <Link
                     href={link.href}
                     className={cn(
-                      "block rounded-md px-3 py-3 text-base font-medium text-slate-700 transition-colors hover:bg-cyan-50 hover:text-cyan-600",
+                      "block rounded-md px-3 py-3 text-base font-medium text-slate-700 transition-colors hover:bg-cyan-50 hover:text-cyan-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-inset",
                       pathname === link.href && "bg-cyan-50 text-cyan-600",
                     )}
                   >
@@ -120,7 +147,7 @@ export default function Navbar() {
               <li>
                 <Link
                   href="/profile"
-                  className="flex items-center gap-2 rounded-md px-3 py-3 text-base font-medium text-slate-700 transition-colors hover:bg-cyan-50 hover:text-cyan-600"
+                  className="flex items-center gap-2 rounded-md px-3 py-3 text-base font-medium text-slate-700 transition-colors hover:bg-cyan-50 hover:text-cyan-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-inset"
                 >
                   <User className="size-4" />
                   Profile
@@ -130,13 +157,17 @@ export default function Navbar() {
 
             <div className="mt-auto flex flex-col gap-3 border-t px-6 py-5">
               <Button
+                render={<Link href="/login" />}
                 variant="outline"
                 className="h-11 border-cyan-600 text-cyan-600 hover:bg-cyan-50 hover:text-cyan-700"
               >
-                <Link href="/login">Login</Link>
+                Login
               </Button>
-              <Button className="h-11 bg-cyan-600 hover:bg-cyan-700">
-                <Link href="/signup">Sign Up</Link>
+              <Button
+                render={<Link href="/signup" />}
+                className="h-11 bg-cyan-600 hover:bg-cyan-700"
+              >
+                Sign Up
               </Button>
             </div>
           </SheetContent>

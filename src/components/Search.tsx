@@ -18,13 +18,13 @@ const Search = () => {
         {searchFields.map((field) => (
           <label
             key={field.name}
-            className="flex cursor-text flex-col justify-center border-r border-white/20 px-6 py-4 text-white"
+            className="flex min-w-0 cursor-text flex-col justify-center border-r border-white/20 px-3 py-4 text-white sm:px-6"
           >
             <span className="text-sm font-medium">{field.label}</span>
             <input
               name={field.name}
               placeholder={field.placeholder}
-              className="mt-0.5 bg-transparent text-[11px] text-white placeholder:text-white/70 focus:outline-none"
+              className="mt-0.5 w-full min-w-0 bg-transparent text-sm text-white placeholder:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
             />
           </label>
         ))}

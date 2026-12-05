@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -11,244 +10,311 @@ import {
   MapPin,
   Star,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  type CarouselApi,
-} from "@/components/ui/carousel";
 
 type Destination = {
-  slug: string;
+  _id: string;
+  name: string;
   country: string;
-  title: string;
-  price: number;
-  duration: string;
+  location: string;
+  imageUrl: string;
+  badge?: string;
   rating: number;
-  image: string; // public/ ফোল্ডারের ভেতরের পাথ
+  reviewCount: number;
+  duration: string;
+  price: number;
+  priceUnit: string;
 };
 
-// পরে এই ডাটা ডাটাবেস (Prisma) থেকে আনবে
-const destinations: Destination[] = [
-  {
-    slug: "bali-paradise",
-    country: "Indonesia",
-    title: "Bali Paradise",
-    price: 2700,
-    duration: "7 Days/6 Nights",
-    rating: 4.5,
-    image: "/images/destinations/image1.png",
-  },
-  {
-    slug: "maldives-escape",
-    country: "Maldives",
-    title: "Maldives Escape",
-    price: 3200,
-    duration: "5 Days/4 Nights",
-    rating: 4.8,
-    image: "/images/destinations/image2.png",
-  },
-  {
-    slug: "himalayan-trail",
-    country: "Nepal",
-    title: "Himalayan Trail",
-    price: 1800,
-    duration: "9 Days/8 Nights",
-    rating: 4.6,
-    image: "/images/destinations/image3.png",
-  },
-  {
-    slug: "santorini-sunset",
-    country: "Greece",
-    title: "Santorini Sunset",
-    price: 2950,
-    duration: "6 Days/5 Nights",
-    rating: 4.7,
-    image: "/images/destinations/image4.png",
-  },
-  {
-    slug: "kyoto-seasons",
-    country: "Japan",
-    title: "Kyoto Seasons",
-    price: 3400,
-    duration: "8 Days/7 Nights",
-    rating: 4.9,
-    image: "/images/destinations/image5.png",
-  },
-];
-
-function DestinationCard({ item }: { item: Destination }) {
-  return (
-    <article>
-      <Link href={`#`}>
-        <div className="relative aspect-628/400 overflow-hidden bg-slate-100">
-          <Image
-            src={item.image}
-            alt={`${item.title}, ${item.country}`}
-            fill
-            sizes="(min-width: 1024px) 50vw, 80vw"
-            className="object-cover transition-transform duration-500 hover:scale-105"
-          />
-          <div className="absolute right-3 top-3 flex items-center gap-1.5 bg-cyan-50/95 px-3 py-2 text-sm font-medium text-slate-900 sm:right-5 sm:top-5">
-            {item.rating}
-            <Star className="size-4 fill-current" />
-          </div>
-        </div>
-
-        <div className="pt-5">
-          <p className="flex items-center gap-2 text-sm text-slate-500">
-            <MapPin className="size-4" />
-            {item.country}
-          </p>
-
-          <div className="mt-2 flex items-baseline justify-between gap-4">
-            <h3 className="text-2xl font-normal text-slate-900 sm:text-3xl">
-              {item.title}
-            </h3>
-            <p className="shrink-0 text-2xl text-slate-900 sm:text-3xl">
-              ${item.price}
-              <span className="text-xs text-slate-500">/Person</span>
-            </p>
-          </div>
-
-          <p className="mt-3 flex items-center gap-2 text-sm text-slate-500">
-            <CalendarDays className="size-4" />
-            {item.duration}
-          </p>
-        </div>
-      </Link>
-      <Link
-        href={`/destinations/${item.slug}`}
-        className="mt-4 inline-flex items-center gap-2 text-sm font-medium uppercase text-cyan-600 underline underline-offset-4 hover:text-cyan-700"
-      >
-        Book now
-        <ArrowUpRight className="size-4" />
-      </Link>
-    </article>
-  );
-}
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export default function FeaturedDestinations() {
-  const [api, setApi] = useState<CarouselApi>();
-  const [current, setCurrent] = useState(1);
-  const [count, setCount] = useState(destinations.length);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(true);
+  const [destinations, setDestinations] = useState<Destination[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
 
+  const carouselRef = useRef<HTMLDivElement>(null);
+
+  // Fetch destinations from backend
   useEffect(() => {
-    if (!api) return;
+    const controller = new AbortController();
 
-    const sync = () => {
-      setCount(api.scrollSnapList().length);
-      setCurrent(api.selectedScrollSnap() + 1);
-      setCanPrev(api.canScrollPrev());
-      setCanNext(api.canScrollNext());
+    const fetchDestinations = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(`${API_URL}/destinations`, {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to load destinations");
+        }
+
+        const result = await response.json();
+
+        // Supports both array and { data: [] } responses
+        const data: Destination[] = Array.isArray(result)
+          ? result
+          : result.data || [];
+
+        setDestinations(data.slice(0, 4));
+      } catch (err) {
+        if (err instanceof Error && err.name !== "AbortError") {
+          setError(err.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
     };
 
-    sync();
-    api.on("select", sync);
-    api.on("reInit", sync);
-    return () => {
-      api.off("select", sync);
-      api.off("reInit", sync);
-    };
-  }, [api]);
+    fetchDestinations();
+
+    return () => controller.abort();
+  }, []);
+
+  // Track current carousel position
+  const handleScroll = () => {
+    const container = carouselRef.current;
+
+    if (!container) return;
+
+    const cards = Array.from(container.children) as HTMLElement[];
+
+    if (!cards.length) return;
+
+    const scrollPosition = container.scrollLeft;
+
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+
+    cards.forEach((card, index) => {
+      const distance = Math.abs(card.offsetLeft - scrollPosition);
+
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    setActiveIndex(closestIndex);
+  };
+
+  // Carousel navigation
+  const scrollCarousel = (direction: "prev" | "next") => {
+    const container = carouselRef.current;
+
+    if (!container) return;
+
+    const card = container.querySelector<HTMLElement>(
+      "[data-destination-card]",
+    );
+
+    if (!card) return;
+
+    const gap = 24;
+    const scrollAmount = card.offsetWidth + gap;
+
+    container.scrollBy({
+      left: direction === "next" ? scrollAmount : -scrollAmount,
+      behavior: "smooth",
+    });
+  };
+
+  const formatPrice = (price: number) => `$${price.toLocaleString("en-US")}`;
 
   return (
-    <section className="overflow-x-clip bg-white py-16 md:py-24">
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
-        {/* হেডার */}
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+    <section className="w-full overflow-hidden bg-white py-14 sm:py-16 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        {/* Section Header */}
+        <div className="mb-9 flex flex-col justify-between gap-5 sm:mb-11 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-4xl font-normal tracking-tight text-slate-900 md:text-6xl">
+            <h2 className="text-3xl font-semibold tracking-tight text-gray-950 sm:text-4xl lg:text-5xl">
               Featured Destinations
             </h2>
-            <p className="mt-3 text-sm text-slate-600 md:text-base lg:text-2xl">
+
+            <p className="mt-3 text-sm leading-relaxed text-gray-500 sm:text-base">
               Handpicked travel experiences for the adventure seekers
             </p>
           </div>
 
-          <Button
-            variant="outline"
-            className="h-14 w-fit rounded-none border-cyan-600 px-6 text-sm uppercase text-cyan-600 hover:bg-cyan-50 hover:text-cyan-700"
+          <Link
+            href="/destinations"
+            className="inline-flex min-h-11 w-fit items-center gap-3 border border-cyan-600 px-5 py-3 text-sm font-medium text-cyan-700 transition-colors hover:bg-cyan-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-offset-2"
           >
-            <Link
-              href="/destinations"
-              className="flex justify-center items-center"
-            >
-              All Destinations
-              <ArrowRight className="ml-3 size-4" />
-            </Link>
-          </Button>
+            ALL DESTINATIONS
+            <ArrowRight size={19} />
+          </Link>
         </div>
 
-        {/* shadcn Carousel: ডান দিকে স্ক্রিনের কিনারা পর্যন্ত গেছে, তাই পরের কার্ড উঁকি দেয় */}
-        <Carousel
-          setApi={setApi}
-          opts={{ align: "start", containScroll: false }}
-          className="mr-[calc(50%-50vw)] mt-10"
-        >
-          <CarouselContent className="-ml-6">
-            {destinations.map((item) => (
-              <CarouselItem
-                key={item.slug}
-                // প্রস্থ = কার্ডের প্রস্থ + pl-6 (24px ফাঁকা জায়গা)
-                className="
-                  basis-auto pl-6
-                  w-[calc(80vw+1.5rem)]
-                  sm:w-[calc(46vw+1.5rem)]
-                  lg:w-[calc((min(100vw,80rem)-4rem+1.5rem)/2)]
-                "
-              >
-                <DestinationCard item={item} />
-              </CarouselItem>
+        {/* Loading State */}
+        {loading && (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {[1, 2].map((item) => (
+              <div key={item} className="animate-pulse">
+                <div className="aspect-[16/10] rounded-sm bg-gray-200" />
+                <div className="mt-5 h-4 w-28 rounded bg-gray-200" />
+                <div className="mt-3 h-7 w-48 rounded bg-gray-200" />
+                <div className="mt-3 h-4 w-36 rounded bg-gray-200" />
+              </div>
             ))}
-          </CarouselContent>
-        </Carousel>
+          </div>
+        )}
 
-        {/* নিচের কন্ট্রোল: কাউন্টার, প্রোগ্রেস লাইন, তীর বাটন */}
-        <div className="mt-10 flex items-center gap-4 sm:gap-6">
-          <span className="text-2xl tabular-nums text-slate-900">
-            {current}/{count}
-          </span>
+        {/* Error State */}
+        {!loading && error && (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+            <p className="text-sm text-red-600">{error}</p>
+            <p className="mt-2 text-xs text-gray-500">
+              Please check your backend connection.
+            </p>
+          </div>
+        )}
 
-          <div
-            className="relative h-px flex-1 bg-slate-200"
-            role="progressbar"
-            aria-valuemin={1}
-            aria-valuemax={count}
-            aria-valuenow={current}
-          >
+        {/* Empty State */}
+        {!loading && !error && destinations.length === 0 && (
+          <div className="rounded-lg border border-gray-200 py-16 text-center">
+            <p className="text-gray-600">
+              No destinations available right now.
+            </p>
+          </div>
+        )}
+
+        {/* Destination Carousel */}
+        {!loading && !error && destinations.length > 0 && (
+          <>
             <div
-              className="absolute inset-y-0 left-0 h-0.5 -translate-y-1/4 bg-cyan-600 transition-all duration-300"
-              style={{ width: `${(current / count) * 100}%` }}
-            />
-          </div>
+              ref={carouselRef}
+              onScroll={handleScroll}
+              className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {destinations.map((destination) => (
+                <article
+                  key={destination._id}
+                  data-destination-card
+                  className="w-[88%] flex-none snap-start sm:w-[calc(50%-12px)]"
+                >
+                  {/* Destination Image */}
+                  <div className="group relative aspect-[16/10] overflow-hidden bg-gray-100">
+                    <div
+                      role="img"
+                      aria-label={`${destination.name} travel destination`}
+                      className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+                      style={{
+                        backgroundImage: `url(${JSON.stringify(
+                          destination.imageUrl,
+                        )})`,
+                      }}
+                    />
 
-          <div className="flex gap-3">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => api?.scrollPrev()}
-              disabled={!canPrev}
-              aria-label="আগের ডেস্টিনেশন"
-              className="size-12 rounded-full border-slate-300 text-slate-500 hover:border-cyan-600 hover:text-cyan-600 sm:size-14"
-            >
-              <ArrowLeft className="size-5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => api?.scrollNext()}
-              disabled={!canNext}
-              aria-label="পরের ডেস্টিনেশন"
-              className="size-12 rounded-full border-slate-300 text-slate-500 hover:border-cyan-600 hover:text-cyan-600 sm:size-14"
-            >
-              <ArrowRight className="size-5" />
-            </Button>
-          </div>
-        </div>
+                    {/* Image Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+
+                    {/* Badge */}
+                    {destination.badge && (
+                      <span className="absolute left-4 top-4 bg-white/95 px-3 py-1.5 text-xs font-semibold text-gray-900">
+                        {destination.badge}
+                      </span>
+                    )}
+
+                    {/* Rating */}
+                    <div className="absolute right-4 top-4 flex items-center gap-1.5 bg-white/95 px-3 py-2 text-sm font-semibold text-gray-900">
+                      {destination.rating}
+                      <Star
+                        size={15}
+                        className="fill-yellow-400 text-yellow-400"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Destination Details */}
+                  <div className="pt-5">
+                    {/* Location and Price */}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 text-sm text-gray-500">
+                        <MapPin size={17} />
+                        <span>{destination.country}</span>
+                      </div>
+
+                      <p className="text-xl font-semibold text-gray-950 sm:text-2xl">
+                        {formatPrice(destination.price)}
+                        <span className="text-xs font-normal text-gray-500 sm:text-sm">
+                          /Person
+                        </span>
+                      </p>
+                    </div>
+
+                    {/* Title */}
+                    <h3 className="mt-3 text-xl font-medium tracking-tight text-gray-950 sm:text-2xl">
+                      {destination.name}
+                    </h3>
+
+                    {/* Duration */}
+                    <div className="mt-3 flex items-center gap-2 text-sm text-gray-500">
+                      <CalendarDays size={17} />
+                      <span>{destination.duration}</span>
+                    </div>
+
+                    {/* Book Now */}
+                    <Link
+                      href={`/destinations/${destination._id}`}
+                      className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-cyan-700 underline underline-offset-4 transition-colors hover:text-cyan-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
+                    >
+                      BOOK NOW
+                      <ArrowUpRight size={19} />
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Carousel Footer */}
+            <div className="mt-9 flex items-center gap-4 sm:mt-10">
+              {/* Current Slide */}
+              <span className="min-w-10.5 text-lg font-medium text-gray-950 tabular-nums">
+                {activeIndex + 1}/{destinations.length}
+              </span>
+
+              {/* Progress Line */}
+              <div className="relative h-px flex-1 bg-gray-200">
+                <div
+                  className="absolute left-0 top-0 h-px bg-cyan-600 transition-all duration-300"
+                  style={{
+                    width: `${
+                      ((activeIndex + 1) / destinations.length) * 100
+                    }%`,
+                  }}
+                />
+              </div>
+
+              {/* Navigation Buttons */}
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel("prev")}
+                  disabled={activeIndex === 0}
+                  aria-label="Previous destinations"
+                  className="flex size-11 items-center justify-center rounded-full border border-gray-300 text-gray-600 transition-colors hover:border-cyan-600 hover:text-cyan-600 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ArrowLeft size={19} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel("next")}
+                  disabled={activeIndex >= destinations.length - 1}
+                  aria-label="Next destinations"
+                  className="flex size-11 items-center justify-center rounded-full border border-gray-300 text-gray-600 transition-colors hover:border-cyan-600 hover:text-cyan-600 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ArrowRight size={19} />
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

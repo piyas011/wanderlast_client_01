@@ -5,7 +5,7 @@ import Search from "@/components/Search";
 
 const HeroSection = () => {
   return (
-    <section className="relative flex min-h-150 items-center justify-center overflow-hidden">
+    <section className="relative flex min-h-[45rem] items-center justify-center overflow-hidden sm:min-h-150">
       {/* ব্যাকগ্রাউন্ড ছবি: public/hero.jpg */}
       <div
         className="absolute inset-0 bg-cover bg-center"
@@ -28,23 +28,20 @@ const HeroSection = () => {
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button
+            render={<Link href="/destinations" />}
             size="lg"
-            className="rounded-none bg-cyan-600 px-6 text-xs hover:bg-cyan-700"
+            className="min-h-11 rounded-none bg-cyan-600 px-6 text-sm hover:bg-cyan-700"
           >
-            <Link
-              href="/destinations"
-              className="flex justify-center items-center"
-            >
-              Explore Now
-              <ArrowRight className="ml-1 size-4" />
-            </Link>
+            Explore Now
+            <ArrowRight className="ml-1 size-4" />
           </Button>
           <Button
+            render={<Link href="/destinations" />}
             size="lg"
             variant="secondary"
-            className="rounded-none bg-white/25 px-6 text-xs text-white backdrop-blur-sm hover:bg-white/35"
+            className="min-h-11 rounded-none bg-white/25 px-6 text-sm text-white backdrop-blur-sm hover:bg-white/35"
           >
-            <Link href="/destinations">View Destination</Link>
+            View Destination
           </Button>
         </div>
       </div>

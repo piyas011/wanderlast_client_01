@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { cacheLife } from "next/cache";
 
 const quickLinks = [
   { label: "Home", href: "/" },
@@ -14,8 +15,9 @@ const supportLinks = [
   { label: "Privacy Policy", href: "/privacy" },
 ];
 
-const columnTitle = "text-xs font-medium uppercase tracking-wide text-white/60";
-const linkClass = "text-sm text-white/80 transition-colors hover:text-white";
+const columnTitle = "text-sm font-medium uppercase tracking-wide text-white/60";
+const linkClass =
+  "inline-flex min-h-11 items-center text-sm text-white/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950";
 
 /* সোশ্যাল আইকন (lucide-এ ব্র্যান্ড আইকন নেই, তাই SVG) */
 function XIcon() {
@@ -59,7 +61,15 @@ const socials = [
   { label: "Instagram", href: "https://instagram.com", icon: InstagramIcon },
 ];
 
-export default function Footer() {
+async function getCopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
+export default async function Footer() {
+  const copyrightYear = await getCopyrightYear();
+
   return (
     <footer className="bg-neutral-950 text-white">
       <div className="mx-auto max-w-7xl px-4 pb-8 pt-14 md:px-8 md:pt-20">
@@ -81,7 +91,7 @@ export default function Footer() {
           {/* নিউজলেটার */}
           <div>
             <h3 className={columnTitle}>Newsletter</h3>
-            <p className="mt-2 text-xs text-white/60">
+            <p className="mt-2 text-sm text-white/60">
               Subscribe for exclusive travel deals and inspiration
             </p>
             {/* পরে /api/newsletter এ সংযোগ করবে */}
@@ -104,7 +114,7 @@ export default function Footer() {
               <button
                 type="submit"
                 aria-label="Subscribe"
-                className="px-3 text-white/80 transition-colors hover:text-cyan-400"
+                className="flex size-11 shrink-0 items-center justify-center text-white/80 transition-colors hover:text-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
               >
                 <ArrowRight className="size-4" />
               </button>
@@ -160,7 +170,7 @@ export default function Footer() {
         {/* নিচের অংশ */}
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
           <p className="text-xs text-white/50">
-            &copy; {new Date().getFullYear()} Wanderlust. All rights reserved.
+            &copy; {copyrightYear} Wanderlust. All rights reserved.
           </p>
           <ul className="flex items-center gap-5">
             {socials.map(({ label, href, icon: Icon }) => (
@@ -170,7 +180,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="text-white/80 transition-colors hover:text-cyan-400"
+                  className="flex size-11 items-center justify-center text-white/80 transition-colors hover:text-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
                 >
                   <Icon />
                 </a>

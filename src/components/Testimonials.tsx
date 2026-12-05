@@ -69,7 +69,7 @@ function TestimonialCard({ item }: { item: Testimonial }) {
       <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden bg-slate-100 sm:aspect-218/264 sm:w-[38%] sm:max-w-54.5">
         <Image
           src={item.image}
-          alt={`${item.name}-এর ছবি`}
+          alt={`Portrait of ${item.name}`}
           fill
           sizes="(min-width: 640px) 220px, 100vw"
           className="object-cover"
@@ -121,7 +121,7 @@ export default function Testimonials() {
               size="icon"
               onClick={() => api?.scrollPrev()}
               disabled={!canPrev}
-              aria-label="আগের রিভিউ"
+              aria-label="Previous testimonials"
               className="size-12 rounded-full border-slate-300 text-slate-500 hover:border-cyan-600 hover:text-cyan-600 md:size-14"
             >
               <ArrowLeft className="size-5" />
@@ -131,7 +131,7 @@ export default function Testimonials() {
               size="icon"
               onClick={() => api?.scrollNext()}
               disabled={!canNext}
-              aria-label="পরের রিভিউ"
+              aria-label="Next testimonials"
               className="size-12 rounded-full border-slate-300 text-slate-500 hover:border-cyan-600 hover:text-cyan-600 md:size-14"
             >
               <ArrowRight className="size-5" />
@@ -160,7 +160,7 @@ export default function Testimonials() {
             size="icon"
             onClick={() => api?.scrollPrev()}
             disabled={!canPrev}
-            aria-label="আগের রিভিউ"
+            aria-label="Previous testimonials"
             className="size-12 rounded-full border-slate-300 text-slate-500"
           >
             <ArrowLeft className="size-5" />
@@ -170,7 +170,7 @@ export default function Testimonials() {
             size="icon"
             onClick={() => api?.scrollNext()}
             disabled={!canNext}
-            aria-label="পরের রিভিউ"
+            aria-label="Next testimonials"
             className="size-12 rounded-full border-slate-300 text-slate-500"
           >
             <ArrowRight className="size-5" />
