@@ -23,6 +23,7 @@ import {
   ListChecks,
   ShieldCheck,
 } from "lucide-react";
+import { redirect } from "next/navigation";
 
 const BADGES = ["Popular", "Trending", "New", "Best Seller", "Limited Offer"];
 const PRICE_UNITS = ["per person", "per couple", "per group"];
@@ -131,7 +132,7 @@ const AddDestinationsPage = () => {
   const [highlights, setHighlights] = useState<string[]>([""]);
   const [includedFacilities, setIncludedFacilities] = useState<string[]>([""]);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
 
@@ -154,7 +155,33 @@ const AddDestinationsPage = () => {
         .filter(Boolean),
     };
 
-    console.log(destination);
+    // console.log(destination);
+
+    try {
+      const res = await fetch("http://localhost:5000/destinations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(destination),
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to add destination");
+      }
+
+      const data = await res.json();
+
+      if (!data.acknowledged) {
+        throw new Error("Destination could not be saved");
+      }
+    } catch (error) {
+      console.error("Error adding destination:", error);
+      alert("Failed to add destination. Please try again.");
+      return;
+    }
+
+    redirect("/destinations");
   };
 
   return (

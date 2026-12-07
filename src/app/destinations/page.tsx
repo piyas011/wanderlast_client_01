@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import DestinationListing from "@/components/DestinationListing";
 
 export type Destination = {
@@ -15,7 +16,7 @@ export type Destination = {
   priceUnit: string;
 };
 
-const DestinationPage = async () => {
+const DestinationsData = async () => {
   let destinations: Destination[] = [];
   let error = "";
 
@@ -35,9 +36,21 @@ const DestinationPage = async () => {
     error = "Unable to load destinations. Please try again later.";
   }
 
+  return <DestinationListing destinations={destinations} error={error} />;
+};
+
+const DestinationPage = () => {
   return (
     <main className="min-h-screen bg-white">
-      <DestinationListing destinations={destinations} error={error} />
+      <Suspense
+        fallback={
+          <p className="mx-auto max-w-360 px-5 py-12 text-sm text-gray-500 sm:px-8 lg:px-12">
+            Loading destinations...
+          </p>
+        }
+      >
+        <DestinationsData />
+      </Suspense>
     </main>
   );
 };

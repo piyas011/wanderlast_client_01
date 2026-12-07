@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, User, X } from "lucide-react";
@@ -23,7 +24,7 @@ const links = [
   { href: "/admin", label: "Admin" },
 ];
 
-export default function Navbar() {
+function NavbarContent() {
   const pathname = usePathname();
   const [menuState, setMenuState] = useState({ pathname, open: false });
   const open = menuState.pathname === pathname && menuState.open;
@@ -174,5 +175,13 @@ export default function Navbar() {
         </Sheet>
       </nav>
     </header>
+  );
+}
+
+export default function Navbar() {
+  return (
+    <Suspense fallback={null}>
+      <NavbarContent />
+    </Suspense>
   );
 }

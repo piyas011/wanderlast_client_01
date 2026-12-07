@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -263,11 +264,14 @@ const AddDestinationsPage = () => {
 
               <div className="relative aspect-[4/3] overflow-hidden rounded-lg border bg-slate-100 sm:aspect-auto">
                 {imageUrl && !imgBroken ? (
-                  <img
+                  <Image
                     src={imageUrl}
                     alt="Preview"
                     onError={() => setImgBroken(true)}
-                    className="h-full w-full object-cover"
+                    fill
+                    unoptimized
+                    sizes="(max-width: 640px) 100vw, 33vw"
+                    className="object-cover"
                   />
                 ) : (
                   <div className="grid h-full min-h-[120px] place-items-center text-xs text-slate-400">

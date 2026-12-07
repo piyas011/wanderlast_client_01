@@ -10,11 +10,10 @@ import {
   Check,
   MapPin,
   Star,
-  Trash2,
 } from "lucide-react";
 import { Destination } from "../../types/destination";
-import { Button } from "./ui/button";
 import EditDestinations from "./EditDestinations";
+import DeleteDestinationDialog from "./DeleteDestinationDialog";
 
 interface DestinationDetailsProps {
   id: string;
@@ -138,7 +137,7 @@ const DestinationDetails = ({ id }: DestinationDetailsProps) => {
 
   return (
     <main className="min-h-screen bg-white mt-10">
-      <div className="mx-auto max-w-[1440px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10 lg:px-12 lg:pt-12">
+      <div className="mx-auto max-w-360 px-5 pb-16 pt-8 sm:px-8 sm:pt-10 lg:px-12 lg:pt-12">
         {/* Top Navigation */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -165,18 +164,12 @@ const DestinationDetails = ({ id }: DestinationDetailsProps) => {
               }}
             />
 
-            <Button
-              variant="outline"
-              className="h-10 gap-2 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
-            >
-              <Trash2 size={16} />
-              Delete
-            </Button>
+            <DeleteDestinationDialog id={destination._id} />
           </div>
         </div>
 
         {/* Hero Image */}
-        <div className="relative aspect-[16/8] w-full overflow-hidden bg-gray-100 sm:aspect-[16/7] lg:aspect-[16/6]">
+        <div className="relative aspect-16/8 w-full overflow-hidden bg-gray-100 sm:aspect-16/7 lg:aspect-16/6">
           <Image
             src={destination.imageUrl}
             alt={`${destination.name}, ${destination.country}`}
@@ -187,7 +180,7 @@ const DestinationDetails = ({ id }: DestinationDetailsProps) => {
             className="object-cover"
           />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/30 via-transparent to-transparent" />
 
           <div className="absolute bottom-5 left-5 text-white sm:bottom-8 sm:left-8">
             <p className="flex items-center gap-2 text-sm font-medium">
