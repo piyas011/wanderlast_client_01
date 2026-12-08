@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star, MapPin, CalendarDays, Trash2 } from "lucide-react";
+import { Star, MapPin, CalendarDays } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import Link from "next/link";

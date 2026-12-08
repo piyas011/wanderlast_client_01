@@ -11,17 +11,19 @@ import type { Destination } from "../../types/destination";
 
 interface DestinationDetailsProps {
   id: string;
+  token: string;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
-const DestinationDetails = ({ id }: DestinationDetailsProps) => {
+const DestinationDetails = ({ id, token }: DestinationDetailsProps) => {
   const [destination, setDestination] = useState<Destination | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const [selectedDate, setSelectedDate] = useState("");
   const [bookingMessage, setBookingMessage] = useState("");
+  console.log(token);
 
   // Fetch Single Destination
   useEffect(() => {
@@ -36,6 +38,9 @@ const DestinationDetails = ({ id }: DestinationDetailsProps) => {
         const response = await fetch(`${API_URL}/destinations/${id}`, {
           signal: controller.signal,
           cache: "no-store",
+          headers: {
+            authorization: token,
+          },
         });
 
         if (!response.ok) {

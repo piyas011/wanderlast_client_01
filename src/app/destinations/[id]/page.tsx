@@ -1,16 +1,22 @@
 import { Suspense } from "react";
 import DestinationDetails from "@/components/DestinationDetails";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 
 interface DestinationPageProps {
   params: Promise<{
     id: string;
+    token: string;
   }>;
 }
 
 const DestinationDetailsPage = async ({ params }: DestinationPageProps) => {
   const { id } = await params;
+  const token = await auth.api.getToken({
+    headers: await headers(),
+  });
 
-  return <DestinationDetails id={id} />;
+  return <DestinationDetails id={id} token={token?.token} />;
 };
 
 const DestinationPage = ({ params }: DestinationPageProps) => {

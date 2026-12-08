@@ -39,7 +39,6 @@ const BookingCard = ({
       userEmail: userData?.email,
       destination: destination,
     };
-    console.log("Booking data:", bookingData);
 
     const res = await fetch("http://localhost:5000/booking", {
       method: "POST",
