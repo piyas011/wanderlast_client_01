@@ -3,9 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star, MapPin, CalendarDays, Trash2 } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import Link from "next/link";
+import DeleteBookingDestination from "@/components/DeleteBookingDestination";
 
 interface Destination {
   _id: string;
@@ -117,11 +118,17 @@ const MyBookingPage = async () => {
                         {destination.priceUnit}
                       </p>
                     </div>
-
-                    <Button variant="destructive" size="sm">
-                      <Trash2 size={16} />
-                      Delete
-                    </Button>
+                    <div>
+                      <Link
+                        className="mr-2  "
+                        href={`/destinations/${destination._id}`}
+                      >
+                        <Button variant="ghost" size="sm">
+                          View Details
+                        </Button>
+                      </Link>
+                      <DeleteBookingDestination id={destination._id} />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
