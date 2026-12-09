@@ -39,7 +39,7 @@ const DestinationDetails = ({ id, token }: DestinationDetailsProps) => {
           signal: controller.signal,
           cache: "no-store",
           headers: {
-            authorization: token,
+            authorization: `Bearer ${token}`,
           },
         });
 

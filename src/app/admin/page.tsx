@@ -23,7 +23,10 @@ import {
   ListChecks,
   ShieldCheck,
 } from "lucide-react";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { getTokenFromClient } from "@/lib/getTokenFromServer";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 const BADGES = ["Popular", "Trending", "New", "Best Seller", "Limited Offer"];
 const PRICE_UNITS = ["per person", "per couple", "per group"];
@@ -125,6 +128,7 @@ const ListEditor = ({
 /* ---------- page ---------- */
 
 const AddDestinationsPage = () => {
+  const router = useRouter();
   const [badge, setBadge] = useState("");
   const [priceUnit, setPriceUnit] = useState("per person");
   const [imageUrl, setImageUrl] = useState("");
@@ -155,19 +159,23 @@ const AddDestinationsPage = () => {
         .filter(Boolean),
     };
 
-    // console.log(destination);
-
     try {
-      const res = await fetch("http://localhost:5000/destinations", {
+      const token = await getTokenFromClient();
+      const res = await fetch(`${API_URL}/destinations`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(destination),
       });
 
       if (!res.ok) {
-        throw new Error("Failed to add destination");
+        const responseBody = await res.text();
+        throw new Error(
+          responseBody ||
+            `Failed to add destination (${res.status} ${res.statusText})`,
+        );
       }
 
       const data = await res.json();
@@ -181,7 +189,7 @@ const AddDestinationsPage = () => {
       return;
     }
 
-    redirect("/destinations");
+    router.push("/destinations");
   };
 
   return (
