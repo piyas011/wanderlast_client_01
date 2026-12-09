@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,13 +29,18 @@ interface Booking {
   destination: Destination;
 }
 
-const MyBookingPage = async () => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+const MyBookingsContent = async () => {
+  const requestHeaders = await headers();
+  const [session, tokenData] = await Promise.all([
+    auth.api.getSession({ headers: requestHeaders }),
+    auth.api.getToken({ headers: requestHeaders }),
+  ]);
   const userId = session?.user.id;
 
-  const res = await fetch(apiUrl(`bookings/${userId}`), { cache: "no-store" });
+  const res = await fetch(apiUrl(`bookings/${userId}`), {
+    cache: "no-store",
+    headers: { Authorization: `Bearer ${tokenData.token}` },
+  });
 
   if (!res.ok) {
     throw new Error("Failed to fetch bookings");
@@ -138,5 +144,33 @@ const MyBookingPage = async () => {
     </div>
   );
 };
+
+const MyBookingsLoading = () => (
+  <div className="container mx-auto mt-10 px-4 py-10" role="status">
+    <div className="mb-8">
+      <h1 className="text-3xl font-bold">My Bookings</h1>
+      <p className="mt-2 text-sm text-gray-500">Loading your bookings...</p>
+    </div>
+    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {[1, 2, 3].map((item) => (
+        <div key={item} className="animate-pulse overflow-hidden rounded-xl border">
+          <div className="h-52 bg-gray-200" />
+          <div className="space-y-4 p-5">
+            <div className="h-6 w-2/3 rounded bg-gray-200" />
+            <div className="h-4 w-1/2 rounded bg-gray-200" />
+            <div className="h-4 w-3/4 rounded bg-gray-200" />
+            <div className="h-10 rounded bg-gray-200" />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const MyBookingPage = () => (
+  <Suspense fallback={<MyBookingsLoading />}>
+    <MyBookingsContent />
+  </Suspense>
+);
 
 export default MyBookingPage;
