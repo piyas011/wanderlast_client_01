@@ -1,5 +1,8 @@
 import { Suspense } from "react";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import DestinationListing from "@/components/DestinationListing";
+import { apiUrl } from "@/lib/api";
 
 export type Destination = {
   _id: string;
@@ -21,19 +24,27 @@ const DestinationsData = async () => {
   let error = "";
 
   try {
-    const res = await fetch("http://localhost:5000/destinations", {
+    const { token } = await auth.api.getToken({ headers: await headers() });
+    const res = await fetch(apiUrl("destinations"), {
       cache: "no-store",
+      headers: { Authorization: `Bearer ${token}` },
     });
 
     if (!res.ok) {
-      throw new Error("Failed to fetch destinations");
+      const responseBody = await res.text();
+      throw new Error(
+        responseBody || `Failed to fetch destinations (${res.status} ${res.statusText})`,
+      );
     }
 
     const data = await res.json();
 
-    destinations = Array.isArray(data) ? data : data.data || [];
-  } catch {
-    error = "Unable to load destinations. Please try again later.";
+    const result = Array.isArray(data)
+      ? data
+      : data.data ?? data.destinations ?? [];
+    destinations = Array.isArray(result) ? result : [];
+  } catch (err) {
+    error = err instanceof Error ? err.message : "Unable to load destinations.";
   }
 
   return <DestinationListing destinations={destinations} error={error} />;

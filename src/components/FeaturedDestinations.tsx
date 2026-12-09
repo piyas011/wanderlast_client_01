@@ -10,6 +10,8 @@ import {
   MapPin,
   Star,
 } from "lucide-react";
+import { apiUrl } from "@/lib/api";
+import { getTokenFromClient } from "@/lib/getTokenFromServer";
 
 type Destination = {
   _id: string;
@@ -24,8 +26,6 @@ type Destination = {
   price: number;
   priceUnit: string;
 };
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export default function FeaturedDestinations() {
   const [destinations, setDestinations] = useState<Destination[]>([]);
@@ -44,22 +44,28 @@ export default function FeaturedDestinations() {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/destinations`, {
+        const token = await getTokenFromClient();
+        const response = await fetch(apiUrl("destinations"), {
           signal: controller.signal,
+          headers: { Authorization: `Bearer ${token}` },
         });
 
         if (!response.ok) {
-          throw new Error("Failed to load destinations");
+          const responseBody = await response.text();
+          throw new Error(
+            responseBody ||
+              `Failed to load destinations (${response.status} ${response.statusText})`,
+          );
         }
 
         const result = await response.json();
 
-        // Supports both array and { data: [] } responses
-        const data: Destination[] = Array.isArray(result)
+        // Support arrays and common API response wrappers.
+        const data: unknown = Array.isArray(result)
           ? result
-          : result.data || [];
+          : (result.data ?? result.destinations ?? []);
 
-        setDestinations(data.slice(0, 4));
+        setDestinations(Array.isArray(data) ? data.slice(0, 4) : []);
       } catch (err) {
         if (err instanceof Error && err.name !== "AbortError") {
           setError(err.message);
@@ -128,7 +134,7 @@ export default function FeaturedDestinations() {
 
   return (
     <section className="w-full overflow-hidden bg-white py-14 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-360 px-5 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="mb-9 flex flex-col justify-between gap-5 sm:mb-11 sm:flex-row sm:items-center">
           <div>
@@ -155,7 +161,7 @@ export default function FeaturedDestinations() {
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             {[1, 2].map((item) => (
               <div key={item} className="animate-pulse">
-                <div className="aspect-[16/10] rounded-sm bg-gray-200" />
+                <div className="aspect-16/10 rounded-sm bg-gray-200" />
                 <div className="mt-5 h-4 w-28 rounded bg-gray-200" />
                 <div className="mt-3 h-7 w-48 rounded bg-gray-200" />
                 <div className="mt-3 h-4 w-36 rounded bg-gray-200" />
@@ -189,7 +195,7 @@ export default function FeaturedDestinations() {
             <div
               ref={carouselRef}
               onScroll={handleScroll}
-              className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-3 scrollbar-none [&::-webkit-scrollbar]:hidden"
             >
               {destinations.map((destination) => (
                 <article
@@ -198,7 +204,7 @@ export default function FeaturedDestinations() {
                   className="w-[88%] flex-none snap-start sm:w-[calc(50%-12px)]"
                 >
                   {/* Destination Image */}
-                  <div className="group relative aspect-[16/10] overflow-hidden bg-gray-100">
+                  <div className="group relative aspect-16/10 overflow-hidden bg-gray-100">
                     <div
                       role="img"
                       aria-label={`${destination.name} travel destination`}
@@ -211,7 +217,7 @@ export default function FeaturedDestinations() {
                     />
 
                     {/* Image Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+                    <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent" />
 
                     {/* Badge */}
                     {destination.badge && (

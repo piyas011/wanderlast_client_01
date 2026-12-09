@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { apiUrl } from "@/lib/api";
 import { Separator } from "@/components/ui/separator";
 import {
   Select,
@@ -34,10 +35,6 @@ import {
   ListChecks,
   ShieldCheck,
 } from "lucide-react";
-
-// ====== CONFIG ======
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-// =====================
 
 export interface Destination {
   _id: string;
@@ -267,7 +264,7 @@ const EditDestinations = ({ destination, onUpdated }: Props) => {
 
     try {
       setSaving(true);
-      const res = await fetch(`${API_URL}/destinations/${destination._id}`, {
+      const res = await fetch(apiUrl(`destinations/${destination._id}`), {
         method: "PATCH", // backend e PUT hole ekhane "PUT" korun
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

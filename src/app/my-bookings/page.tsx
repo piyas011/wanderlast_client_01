@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import Link from "next/link";
 import DeleteBookingDestination from "@/components/DeleteBookingDestination";
+import { apiUrl } from "@/lib/api";
 
 interface Destination {
   _id: string;
@@ -33,9 +34,7 @@ const MyBookingPage = async () => {
   });
   const userId = session?.user.id;
 
-  const res = await fetch(`http://localhost:5000/bookings/${userId}`, {
-    cache: "no-store",
-  });
+  const res = await fetch(apiUrl(`bookings/${userId}`), { cache: "no-store" });
 
   if (!res.ok) {
     throw new Error("Failed to fetch bookings");

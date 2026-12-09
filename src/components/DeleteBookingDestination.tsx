@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2, Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
+import { apiUrl } from "@/lib/api";
 
 const DeleteBookingDestination = ({ id }: { id: string }) => {
   const router = useRouter();
@@ -13,7 +14,7 @@ const DeleteBookingDestination = ({ id }: { id: string }) => {
     try {
       setIsDeleting(true);
 
-      const res = await fetch(`http://localhost:5000/my-booking/${id}`, {
+      const res = await fetch(apiUrl(`my-booking/${id}`), {
         method: "DELETE",
       });
 

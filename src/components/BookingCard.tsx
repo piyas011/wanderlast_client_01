@@ -1,7 +1,8 @@
 import { ArrowUpRight, CalendarDays, Check } from "lucide-react";
 import { Button } from "./ui/button";
 import { authClient } from "@/lib/auth-client";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { apiUrl } from "@/lib/api";
 
 type BookingDestination = {
   price: number;
@@ -29,6 +30,7 @@ const BookingCard = ({
   //     onBook: () => void;
   formatDate: (date: string | undefined) => string;
 }) => {
+  const router = useRouter();
   const { data: session } = authClient.useSession();
   const userData = session?.user;
 
@@ -40,7 +42,7 @@ const BookingCard = ({
       destination: destination,
     };
 
-    const res = await fetch("http://localhost:5000/booking", {
+    const res = await fetch(apiUrl("booking"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -51,7 +53,7 @@ const BookingCard = ({
     const result = await res.json();
     if (result.acknowledged) {
       alert("Booking successful!");
-      redirect("/my-bookings");
+      router.push("/my-bookings");
     }
   };
 

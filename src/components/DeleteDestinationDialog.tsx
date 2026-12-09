@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Trash2, AlertTriangle, Loader2 } from "lucide-react";
+import { apiUrl } from "@/lib/api";
 
 const DeleteDestinationDialog = ({ id }: { id: string }) => {
   const router = useRouter();
@@ -26,7 +27,7 @@ const DeleteDestinationDialog = ({ id }: { id: string }) => {
       setIsDeleting(true);
       setError("");
 
-      const res = await fetch(`http://localhost:5000/destinations/${id}`, {
+      const res = await fetch(apiUrl(`destinations/${id}`), {
         method: "DELETE",
       });
 

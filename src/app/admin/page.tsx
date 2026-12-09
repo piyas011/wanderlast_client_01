@@ -25,8 +25,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getTokenFromClient } from "@/lib/getTokenFromServer";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+import { apiUrl } from "@/lib/api";
 
 const BADGES = ["Popular", "Trending", "New", "Best Seller", "Limited Offer"];
 const PRICE_UNITS = ["per person", "per couple", "per group"];
@@ -161,7 +160,7 @@ const AddDestinationsPage = () => {
 
     try {
       const token = await getTokenFromClient();
-      const res = await fetch(`${API_URL}/destinations`, {
+      const res = await fetch(apiUrl("destinations"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

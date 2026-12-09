@@ -8,13 +8,12 @@ import EditDestinations from "./EditDestinations";
 import DeleteDestinationDialog from "./DeleteDestinationDialog";
 import BookingCard from "./BookingCard";
 import type { Destination } from "../../types/destination";
+import { apiUrl } from "@/lib/api";
 
 interface DestinationDetailsProps {
   id: string;
   token: string;
 }
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 const DestinationDetails = ({ id, token }: DestinationDetailsProps) => {
   const [destination, setDestination] = useState<Destination | null>(null);
@@ -35,7 +34,7 @@ const DestinationDetails = ({ id, token }: DestinationDetailsProps) => {
         setError("");
         setDestination(null);
 
-        const response = await fetch(`${API_URL}/destinations/${id}`, {
+        const response = await fetch(apiUrl(`destinations/${id}`), {
           signal: controller.signal,
           cache: "no-store",
           headers: {
